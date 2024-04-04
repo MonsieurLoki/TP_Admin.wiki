@@ -77,8 +77,9 @@ Pour tester:
 Avec le challenge HTTP-01
 
 
-![Letsencrypt](https://github.com/MonsieurLoki/TP_Admin/blob/57feec61ec3049a1dd0fbb36bffa0b2929981dfc/tp4/lets-encrypt-certificate.png)
-
+![Letsencrypt](
+https://github.com/MonsieurLoki/TP_Admin/blob/c0325abd2b5747f7903539bc50be98f5c9f3de35/tp6/lets-encrypt-certificate.png
+)
 
 
 ## 4.3. Obtention manuelle d’un certificat pour le domaine 
@@ -99,11 +100,15 @@ www3    IN      CNAME   www.l2-4.ephec-ti.be.
 ns      IN      A       54.37.13.151
 ```
 
-![Letsencrypt](https://github.com/MonsieurLoki/TP_Admin/blob/57feec61ec3049a1dd0fbb36bffa0b2929981dfc/tp4/lets-encrypt-wildcard-certificate2.png)
+![Letsencrypt](
+https://github.com/MonsieurLoki/TP_Admin/blob/c0325abd2b5747f7903539bc50be98f5c9f3de35/tp6/lets-encrypt-wildcard-certificate2.png
+)
 
 
 
-![letsencrypt](https://github.com/MonsieurLoki/TP_Admin/blob/57feec61ec3049a1dd0fbb36bffa0b2929981dfc/tp4/lets-encrypt-wildcard-certificate.png)
+![letsencrypt](
+  https://github.com/MonsieurLoki/TP_Admin/blob/c0325abd2b5747f7903539bc50be98f5c9f3de35/tp6/lets-encrypt-wildcard-certificate.png
+)
 
 
 
