@@ -1,8 +1,65 @@
 
-# configuration DNS
+# DNS
 
-- configurer named.conf
-- configurer fichier de zone
+## Déployer un service DNS
+
+## Mise en d'un service bind9 standard
+````
+docker run \
+		-d \
+        --name=dns \
+        -p 53:53/udp \
+        -p 53:53/tcp \
+        internetsystemsconsortium/bind9:9.18
+````
+Pour tester:
+````
+dig @localhost www.google.com
+````
+
+
+
+## Mise en d'un service autoritaire
+
+- configurer named.conf (voir repo)
+- configurer fichier de zone (voir repo)
+
+Pour tester :
+
+````
+dig @localhost www.l2-4.ephec-ti.be +short
+54.37.13.151
+````
+
+## Délégation de la zone
+
+RR envoyé à l'école :
+
+````
+l2-4    IN    NS    ns.lx2-4.ephec-ti.be. 
+ns.lx-y IN    A     54.37.13.151
+````
+
+Pour tester:
+
+
+````
+$ dig www.l2-4.ephec-ti.be +short
+54.37.13.151
+````
+
+## Validation serveur autoritaire
+
+https://www.zonemaster.net/en/run-test
+
+
+![Zone master test](https://github.com/toto240325/data/blob/86c8ebc4e7845dd615aaee2e4a2025efc689a097/images/smart_fan.jpg)Welcome to the data wiki!
+
+
+![Zone master test](https://github.com/MonsieurLoki/TP_Admin/blob/7f972796a1e3747a1e2a6b47c9f77e51cd60ae46/tp4/test-zone-master.png) test
+
+
+tp4/test-zone-master.png
 
 
 # DNSSEC
