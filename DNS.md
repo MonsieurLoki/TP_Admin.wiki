@@ -1,9 +1,9 @@
 
 # DNS
 
-## Déployer un service DNS
+# 1. Déployer un service DNS
 
-## Mise en d'un service bind9 standard
+## 1.1Mise en place d'un service bind9 standard
 ````
 docker run \
 		-d \
@@ -17,9 +17,7 @@ Pour tester:
 dig @localhost www.google.com
 ````
 
-
-
-## Mise en d'un service autoritaire
+## 1.2 Mise en place d'un service autoritaire
 
 - configurer named.conf (voir repo)
 - configurer fichier de zone (voir repo)
@@ -31,7 +29,7 @@ dig @localhost www.l2-4.ephec-ti.be +short
 54.37.13.151
 ````
 
-## Délégation de la zone
+## 1.3 Délégation de la zone
 
 RR envoyé à l'école :
 
@@ -48,28 +46,27 @@ $ dig www.l2-4.ephec-ti.be +short
 54.37.13.151
 ````
 
-## Validation serveur autoritaire
+## 1.4 Validation serveur autoritaire
 
 https://www.zonemaster.net/en/run-test
 
+Résultat:
 
-![Zone master test](https://github.com/toto240325/data/blob/86c8ebc4e7845dd615aaee2e4a2025efc689a097/images/smart_fan.jpg)Welcome to the data wiki!
-
-
-![Zone master test](https://github.com/MonsieurLoki/TP_Admin/blob/7f972796a1e3747a1e2a6b47c9f77e51cd60ae46/tp4/test-zone-master.png) test
+![Zone master test](https://github.com/MonsieurLoki/TP_Admin/blob/7f972796a1e3747a1e2a6b47c9f77e51cd60ae46/tp4/test-zone-master.png) 
 
 
-tp4/test-zone-master.png
 
+# 2. DNSSEC
 
-# DNSSEC
-
+## 2.1. Génération des clés et signature de la zone 
 
 - ajouter dans fichier de zone :
 ```
   inline-signing yes;
   dnssec-policy default;
 ```
+
+## 2.2. Validation de la clé publique via la zone parente 
 
 - trouver les clés générées ici (dans container) : /var/cache/bind
 - générer le record DS pour notre zone 
@@ -78,4 +75,18 @@ tp4/test-zone-master.png
 dnssec-dsfromkey Kl2-4.ephec-ti.be.+013+03350.key
 l2-4.ephec-ti.be. IN DS 3350 13 2 3D0FA0D7D44CE18AE76BF3BCE08BEFD11E8C17A0024A4DEA3F0ECA99246AEA7B
 ```
+
+## 2.3. Tester la sécurisation d’une zone DNS 
+
+Avec cet outil:
+
+https://dnssec-analyzer.verisignlabs.com/
+
+
+
+
+
+## 2.4. Configurer un résolveur pour valider le DNSSEC 
+
+Dans ses versions les plus récentes, Bind9 active la validation DNSSEC par défaut. 
 
