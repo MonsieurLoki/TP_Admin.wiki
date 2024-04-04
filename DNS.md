@@ -82,7 +82,8 @@ Avec cet outil:
 
 https://dnssec-analyzer.verisignlabs.com/
 
-
+Résultat:
+![Zone master test](https://github.com/MonsieurLoki/TP_Admin/blob/071c430c7a131505552a3afc8385a775974f23a8/tp4/test-dnssec-avec-verisign.png)
 
 
 
