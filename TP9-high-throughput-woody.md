@@ -97,15 +97,72 @@ OK
 1715506153.363972 [0 10.0.1.40:37984] "SET" "truc" "Woody -truc- Woody" "EX" "30"
 ```
 
+Dans notre code, dans le service api, on initialise une connexion vers le service redis qui tourne dans le dernier service/container qu'on a ajouté à notre stack:
 
+```
+redis_db = redis.Redis(host='redis', port=6379, db=0)
+```
+
+Ensuite, dans la fonction gérant l'api d'une information valide pendant un certain temps, on vérifie si c'est donnée est déjà en cache, et sinon, on la recalcule:
+
+```
+    r = redis_db.get(name)
+    if r == None:
+        r = woody.make_some_heavy_computation(name)
+        redis_db.set(name, r, 30)
+```
+
+Les performances d'un service comme "Heavy Computation" sont fortement améliorée puisque pendant toute la durée de validité de la cache, le resultat de la requête est retourné immédiatement.
+
+On peut implémenter le même principe pour le service "Get Last Product".
 
 # 3. CDN
 
+Pour améliorer la récupération par le navigateur des utilisateurs de certains éléments statiques (images, videos, librairies, etc), la solution CDN (Content Distribution Network) offre du caching de ses éléments, sur de nombreux serveurs répartis géographiquement :
+
+![notre service avec un CDN](
+ https://epheclln.github.io/admin-II/img/woody_cdn.png
+)
+
+(@ephec)
+
+Gcore offre un service gratuit de CDN.
+
+Nous nous enregistrons sur ce site, ce qui nous permet d'obtenir une url qui est le point d'accès de cette cache.  Les ressources qui seront demandées sur cette url seront servie immédiatement, parce que cachée, et si elles ne sont pas encore disponibles en cache, elles sont récupérées sur notre site et distribuées dans les différents serveurs de ce CDN:
+
+Nous définissons dont dans notre zone DNS une nouvelle entrée, cdn.woody, sachant que notre service woody aura une url de type woody.l2-4.ephec-ti.be :
+
+```
+woody     IN      A       54.37.13.151
+cdn.woody IN CNAME cl-glfxxxxc7c.gcdn.co.
+```
+
+A partir de maintenant, une ressource, commme une image par exemple, qui aura comme url `http://cdn.woody.l2-4.ephec-ti.be/mon-image.jpg` sera immédiatement service par la cache géante que représente le CDN, grâce au CNAME établissant la correspondance entre notre sous-domaine cdn.woody.l2-4.ephec-ti.be et la cache de gcore, et au pire cette ressrouce sera rafraîchie de temps en temps à partir de `http://woody.l2-4.ephec-ti.be/mon-image.jpg`
+
+Nous mettons donc à jour nos ressources statiques, comme par exemple la volumineuse image de notre home page :
+
+```
+<img style="position: absolute ; top:0 ; left: 0; z-index: -100;" src="http://cdn.woody.l2-4.ephec-ti.be/5mo.jpg" alt="image"/>
+```
+
+L'impact est impressionnant sur notre site, puisque la limitation artificielle de 300k sur la bande passante du reverse proxy imposait un chargement de cette image de fond d'environ 15 secondes, alors que maintenant, après le chargement initial dans le CDN, le page est disponible pratiquement immédiatement pour le navigateur la demandant.
 
 
 # 4. Database
 
+La database est un bottleneck, car on ne peut pas en créer des replicas sous peine d'avoir des incohérences dès qu'on va ajouter des données, puisqu'on ne pourrait pas savoir à l'avance dans quelle db la requête va arriver.
 
+Ca ne pose cependant pas de problème pour tout ce qui est lecture, à partir du moment toutes les données lues restent cohérentes, et où il y a une certaine flexibilité permettant que les données lues ne soient pas absolument à jour à la microseconde près.
+
+On peut donc imaginer un système où un service avec une seule replique permet de mettre la base de donnée à jour, en parallèle avec de nombreuses répliques servant une copie de la base de données maitre.
+
+Il reste alors à trouver le moyen de synchroniser les bases en lecture seule avec la base maitre, avec des techniques aussi simples que celle vue au TP10 (messages asynchrones) ou plus sophistiquées.
+
+![notre service avec un CDN](
+https://epheclln.github.io/admin-II/img/woody_cqrs.png
+)
+
+(@ephec)
 
 
 
