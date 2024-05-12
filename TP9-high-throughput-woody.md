@@ -11,11 +11,24 @@
 - adaptation du fichier build_push.sh pour rebuilder les images nécessaires et les pousser vers Docker Hub
 
 
-
 (voir repo)
 
 
 
+# 1.1 Woodytoys sur Swarm
+
+Ce qu'on essaie d'implémenter, c'est ce service, composé de
+- une base de donnée mysql
+- une application Flask gérant les points d'accès et les connexions avec la db
+- un web serveur nginx pour servir les pages statiques
+- un reverse-proxy nginx pour répartir les requêtes http entre le web serveur et l'application Flask
+
+
+![notre service](
+https://epheclln.github.io/admin-II/img/woody_base.png
+)
+
+(@ephec)
 
 Vérification que notre stack tourne bien:
 ```
@@ -61,12 +74,29 @@ docker node update --availability active vps-15225ca6
 ```
 
 
-
-
-# 1.1 Woodytoys sur Swarm
-
-
 # 2. Mise en place d’une cache 
+
+Certaines informations dans notre système sont stables que d'autres qui sont plus volatiles.
+
+Par exemple notre api /api/misc/heavy offre un service coûteux en ressources mais dont la validité est de plusieurs dizaines de secondes.  Pas de besoin absolut d'exécution en temps réel donc.
+
+On choisit donc d'implémenter une cache pour ces informations plus stables, et pour cela on va utilise redis.
+
+Redis est une base de donnés qui fonctionne principalement en mémoire, d'où ses performances très élevées.  On choisit de _caché_ le résultat du service /api/misc/heavy pendant un certain temps (30 secs par exemple).  Si le résultat n'a pas encore été calculé, on appelle la fonction gourmande en ressource pour le calculer et on stocke ce résultat dans redis avant de renvoyer le résultat au service qui a fait la demande initial.  Par contre, si le résultat se trouve dans redis (et si sa durée de validé n'a pas été dépassée), alors /api/misc/heavy renvoie le résultat immédiatement.
+
+On ajoute donc un service redis dans notre docker-compose, basé sur l'image standard redis.
+
+Si on installe redis-cli (`sudo apt install redis-tools`) on peut monitorer en temps réel les accès par notre service à la base redis, puisque le container redis expose par defaut sa db sur le port 6379
+
+
+```
+$ redis-cli
+127.0.0.1:6379> monitor
+OK
+1715506148.361571 [0 10.0.1.40:37984] "GET" "truc"
+1715506153.363972 [0 10.0.1.40:37984] "SET" "truc" "Woody -truc- Woody" "EX" "30"
+```
+
 
 
 # 3. CDN
@@ -78,7 +108,4 @@ docker node update --availability active vps-15225ca6
 
 
 
-![Letsencrypt](
-https://github.com/MonsieurLoki/TP_Admin/blob/c0325abd2b5747f7903539bc50be98f5c9f3de35/tp6/lets-encrypt-certificate.png
-)
 
