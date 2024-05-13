@@ -112,7 +112,9 @@ Ensuite, dans la fonction gérant l'api d'une information valide pendant un cert
         redis_db.set(name, r, 30)
 ```
 
-Les performances d'un service comme "Heavy Computation" sont fortement améliorée puisque pendant toute la durée de validité de la cache, le resultat de la requête est retourné immédiatement.
+## Impact sur la performance 
+
+Les performances d'un service comme "Heavy Computation" sont fortement améliorées puisque pendant toute la durée de validité de la cache, le résultat de la requête est retourné immédiatement.
 
 On peut implémenter le même principe pour le service "Get Last Product".
 
@@ -145,7 +147,9 @@ Nous mettons donc à jour nos ressources statiques, comme par exemple la volumin
 <img style="position: absolute ; top:0 ; left: 0; z-index: -100;" src="http://cdn.woody.l2-4.ephec-ti.be/5mo.jpg" alt="image"/>
 ```
 
-L'impact est impressionnant sur notre site, puisque la limitation artificielle de 300k sur la bande passante du reverse proxy imposait un chargement de cette image de fond d'environ 15 secondes, alors que maintenant, après le chargement initial dans le CDN, le page est disponible pratiquement immédiatement pour le navigateur la demandant.
+## Impact sur la performance 
+
+L'impact sur la performance est impressionnant sur notre site, puisque la limitation artificielle de 300k sur la bande passante du reverse proxy imposait un chargement de cette image de fond d'environ 15 secondes, alors que maintenant, après le chargement initial dans le CDN, le page est disponible pratiquement immédiatement pour le navigateur la demandant.
 
 
 # 4. Database
@@ -164,5 +168,9 @@ https://epheclln.github.io/admin-II/img/woody_cqrs.png
 
 (@ephec)
 
+## Impact sur la performance 
 
+Vu que cette partie n'a pas été implémentée, on n'a pas pu mesurer objectivement les impacts sur la performance.
+
+On peut cependant aisément imaginer l'importance de cet impact, puisque le temps de lecture de la base de donnée, en cas d'un très grand nombre de clients, devrait être proportionnellement inverse au nombre de repliques de base de données read-only.
 

@@ -27,6 +27,10 @@ Pour commencer simplement, il suffira donc de
 - ajouter ce nouveau service dans le docker compose
 - ajouter le nouveau service au script build_push.sh
 
+## Impact sur la scalabilité
+
+L'impact de la séparation en microservice sur la scalabilité est important et s'explique par le fait qu'on peut scaler les micro-services autant que l'on veut en fonction de leurs besoins respectifs, ce qui n'est pas le cas quand tous les microservices sont implémentés dans un service de granularité moins élevée, auquel cas on est obligé de les scaler tous ensemble du même facteur.
+
 
 # 2. Communication asynchrone
 
@@ -81,7 +85,13 @@ Dès qu'un container de type api_order est disponible, il consommme le message e
 
     channel.start_consuming()
 ```
-Le gain est terme de vitesse telle que perçue par l'utilisateur est importante, tout en garantissant que la commande sera bien traitée.
+
+## Impact sur la scalabilité
+
+L'impact sur la scalabilité d'utiliser des messages asynchrones est importantes car on découple encore plus qu'avec le passage des macro- aux micro-services les services entre eux.  De plus, les queues de messages assurent une fonction de "buffering" qui devrait autrement être implémentée par chacun des micro-services individuellement.
+
+
+De plus, le gain est terme de vitesse telle que perçue par l'utilisateur est importante, tout en garantissant que la commande sera bien traitée.
 
 
 # 3. API Gateway
@@ -121,7 +131,9 @@ Et on specifie les limites particulières à certaines zones:
 
 ```
 
+## Impact sur la scalabilité
 
+L'impact sur la scalabilité est moins évident dans le cas de la technique implémentée ici, car il s'agit moins d'augmenter celle-ci que de protéger les services contre une utilisation abusive.  On peut cependant argumenter que si on voulait obtenir le même niveau de protection et de résilience sans utiliser cette technique de "throttling", on devrait considérablement augmenter le nombre de repliques capables de répondre à toutes les  requêtes potentiellement reçues, ce qui aurait un rôle négatif sur la scalabilité effective du système.
 
 # 4. Le service final
 
