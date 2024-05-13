@@ -37,6 +37,52 @@ https://epheclln.github.io/admin-II/img/woody_rabbit.png
 )
 (@ephec)
 
+Nous ajoutons donc un nouveau service, basé sur un container offrant le service de messages asynchrones RabbitMQ.
+
+Une de nos fonctionalités se prête particulièrement à l'utilisation de messages asynchrones, à savoir le passage d'une commande.  Le client veut la garantie rapidement que sa commande est bien enregistrée, mais le traitement lui-même prend un certain temps, pendant lequel on ne veut pas faire attendre le client.
+
+On implémente donc une queue de message contenant les commandes, et celles-ci sont traîtées dès que possible par des containers spécialisés dans le traitement des commandes (api_order), dont le nombre peut facilement être adapté aux besoins du moment.
+
+Le service /api/order qui auparavant appelait directement le service de traitement de la commande envoie maintenant un message via RabbitMQ dans un queue d'où elle sera consommée par le premier conteneur disponible de type api_order :
+
+Dans /api/order on se connecte au service RabbitMQ et en particulier à la queue dédiée aux commandes :
+
+```
+    connection = pika.BlockingConnection(pika.ConnectionParameters(host='rabbitmq'))
+    channel = connection.channel()
+
+    channel.queue_declare(queue='woody_order_queue')
+```
+
+Ensuite on envoie un message spécifique sur cette queue dès qu'on reçoit une commande :
+
+```
+    channel.basic_publish(
+        exchange='',
+        routing_key='woody_order_queue',
+        body=f'{product}|{order_id}'
+        )
+```
+
+Dès qu'un container de type api_order est disponible, il consommme le message et lance le traitement de la commmande correspondante :
+```
+    channel.queue_declare(queue='woody_order_queue')
+
+
+    def callback(ch, method, properties, body):
+            decoded_string = body.decode('utf-8')
+            values = decoded_string.split("|")
+            product = values[0]
+            order_id = values[1]
+            print(f'product:{product} and order:{order_id}')
+            process_order(order_id, product)
+
+    channel.basic_consume(queue='woody_order_queue', on_message_callback=callback, auto_ack=True)
+
+    channel.start_consuming()
+```
+Le gain est terme de vitesse telle que perçue par l'utilisateur est importante, tout en garantissant que la commande sera bien traitée.
+
 
 Notre service complet se présente donc sous cette forme maintenant:
 
