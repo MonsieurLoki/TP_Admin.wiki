@@ -113,6 +113,9 @@ citikx158onf   mystack_reverse.2     drapsag/woody_reverse:latest     vps-79ed7e
 mb2ux3b15fxw   mystack_reverse.4     drapsag/woody_reverse:latest     vps-15225ca6   Running         Running 3 minutes ago  
 ```
 
+![Woody service final](
+https://github.com/MonsieurLoki/TP_Admin/blob/58068705da08542858ca80efaeaa67ccc1babb0c/l2-3/tp9.1/woody-final.png
+)
 
 
 # 3. API Gateway
