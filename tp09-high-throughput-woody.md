@@ -151,6 +151,11 @@ Nous mettons donc à jour nos ressources statiques, comme par exemple la volumin
 <img style="position: absolute ; top:0 ; left: 0; z-index: -100;" src="http://cdn.woody.l2-4.ephec-ti.be/5mo.jpg" alt="image"/>
 ```
 
+voici ce que ça donne dans le dev tools:
+
+![image](https://github.com/MonsieurLoki/TP_Admin/assets/128710477/1339bca3-358c-4429-930f-26c90e711d01)
+
+
 ## Impact sur la performance 
 
 L'impact sur la performance est impressionnant sur notre site, puisque la limitation artificielle de 300k sur la bande passante du reverse proxy imposait un chargement de cette image de fond d'environ 15 secondes, alors que maintenant, après le chargement initial dans le CDN, le page est disponible pratiquement immédiatement pour le navigateur la demandant.
