@@ -6,7 +6,7 @@
 
 # 1.1 Adaptation  du docker-compose pour le stack
 
-- ajout d'une directive `image` pour indique où les différentes services/containers/répliques devront aller chercher leur image
+- ajout d'une directive `image` pour indique où les différents(es) services/containers/répliques devront aller chercher leur image
 - vérification qu'il n'y a pas de directives `volume` qui devraient être convertie en `COPY` dans le Dockerfile
 - adaptation du fichier build_push.sh pour rebuilder les images nécessaires et les pousser vers Docker Hub
 
@@ -76,7 +76,7 @@ docker node update --availability active vps-15225ca6
 
 # 2. Mise en place d’une cache 
 
-Certaines informations dans notre système sont stables que d'autres qui sont plus volatiles.
+Certaines informations dans notre système sont plus stables que d'autres qui sont plus volatiles.
 
 Par exemple notre api /api/misc/heavy offre un service coûteux en ressources mais dont la validité est de plusieurs dizaines de secondes.  Pas de besoin absolut d'exécution en temps réel donc.
 
