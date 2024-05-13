@@ -84,7 +84,49 @@ Dès qu'un container de type api_order est disponible, il consommme le message e
 Le gain est terme de vitesse telle que perçue par l'utilisateur est importante, tout en garantissant que la commande sera bien traitée.
 
 
-Notre service complet se présente donc sous cette forme maintenant:
+# 3. API Gateway
+
+Pour limiter les abus d'utilisation de nos services, nous ajoutons quelques configurations au niveau du reverse proxy:
+- limitation du nombre de requêtes par secondes par client (avec des exceptions possibles par zone)
+- limitation du type de requête http possible par zone
+
+
+On crée une zone en mémoire pour stocker les informations sur les connections et on définit les règles de base en matière de nombre de requêtes par seconde:
+
+```
+http {
+    # woody tp10:
+    # on définit une zone mémoire partagée pour stocker le nombre de requête par seconde 
+    # pour chaque client (ip)
+    # on limit de base à 10 requêtes par sec
+    limit_req_zone $binary_remote_addr zone=my_zone:10m rate=10r/s;    
+    ...
+}
+
+```
+Et on specifie les limites particulières à certaines zones:
+
+```
+  location /api/misc {
+
+    limit_except GET {
+        deny all; 
+    }
+    
+    # dans cette zone-ci on permet des pics de requêtes un peu plus élevé que pour le reste des zones
+    limit_req zone=my_zone burst=20;
+
+    proxy_pass http://api_misc:5000;
+  }
+
+```
+
+
+
+# 4. Le service final
+
+
+Notre service complet se présente donc sous cette forme maintenant, au niveau des services de notre stack et des nodes qui composent notre swarm:
 
 ```
 docker stack ps mystack -f "desired-state=running"
@@ -113,10 +155,9 @@ citikx158onf   mystack_reverse.2     drapsag/woody_reverse:latest     vps-79ed7e
 mb2ux3b15fxw   mystack_reverse.4     drapsag/woody_reverse:latest     vps-15225ca6   Running         Running 3 minutes ago  
 ```
 
+
+Le prototype du service final ressemble à ceci pour l'utilisateur :
+
 ![Woody service final](
 https://github.com/MonsieurLoki/TP_Admin/blob/58068705da08542858ca80efaeaa67ccc1babb0c/l2-3/tp9.1/woody-final.png
 )
-
-
-# 3. API Gateway
-
