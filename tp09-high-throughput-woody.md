@@ -116,6 +116,10 @@ Ensuite, dans la fonction gérant l'api d'une information valide pendant un cert
 
 Les performances d'un service comme "Heavy Computation" sont fortement améliorées puisque pendant toute la durée de validité de la cache, le résultat de la requête est retourné immédiatement.
 
+![image](https://github.com/MonsieurLoki/TP_Admin/assets/128710477/27fa9b2d-5300-484b-8245-ec874f02ac00)
+
+On a ici une latence de 5,11s à la première requête et à la seconde 53ms parce que l'information était déjà stoker dans la cache.
+
 On peut implémenter le même principe pour le service "Get Last Product".
 
 # 3. CDN
